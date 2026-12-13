@@ -10,6 +10,15 @@ O Bico API é o backend REST da plataforma que conecta clientes a prestadores de
 - **Geocodificação:** BrasilAPI (`https://brasilapi.com.br/api/cep/v2/{cep}`)
 - **Armazenamento de imagens:** disco local (pasta `./uploads`, configurável por `UPLOAD_DIR`)
 
+## Conexão com o Firebase
+
+O backend acessa o Firebase com o SDK Admin, autenticado pela conta de serviço em `serviceAccountKey.json`. O caminho é relativo ao diretório de execução (`config.InitFirebase` chamado em `main.go`); rodando `go run .`/`make run` na raiz, é o arquivo da raiz.
+
+- **De onde vem:** Console do Firebase → Configurações do projeto → Contas de serviço → gerar nova chave privada.
+- **Projeto fixo no código:** além da chave, o `ProjectID` está fixo em `internal/config/firebase.go` (`bico-23171`). Apontar para outro projeto exige alterar o código, não só trocar o arquivo.
+- **No projeto Firebase** é preciso ter o Firestore criado e o provedor **E-mail/senha** habilitado no Authentication — `POST /clientes` e `POST /prestadores` criam usuário com e-mail e senha.
+- **Testes de integração** (`test/integration`) usam essa mesma chave e operam no projeto real, criando e apagando usuários.
+
 ## Autenticação
 
 A maioria das rotas é protegida pelo middleware `Auth`. Envie o token JWT do Firebase no header:
